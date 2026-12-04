@@ -1,0 +1,11 @@
+{
+  "startergames": [
+    "neon-pulse-starter.js"
+  ],
+  "intermediategames": [
+    "solar-drift-intermediate.js"
+  ],
+  "advancedgames": [
+    "omega-core-advanced.js"
+  ]
+}
