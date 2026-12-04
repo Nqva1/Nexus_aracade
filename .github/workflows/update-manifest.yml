@@ -1,0 +1,41 @@
+name: Auto-Update Games Manifest
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'games/**'
+      - '!games/manifest.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan game folders and update games/manifest.json
+        run: |
+          python3 - <<'EOF'
+          import os, json
+          manifest = {}
+          for tier in ["startergames", "intermediategames", "advancedgames"]:
+              folder = os.path.join("games", tier)
+              manifest[tier] = sorted(f for f in os.listdir(folder) if f.endswith(".js")) if os.path.isdir(folder) else []
+          with open("games/manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          EOF
+
+      - name: Commit updated manifest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add games/manifest.json
+          git diff --staged --quiet || git commit -m "Auto-update games/manifest.json"
+          git push
