@@ -19,7 +19,17 @@
     "slime-merge-drop-v3.js"
   ],
   "intermediategames": [
-    "solar-drift-intermediate.js"
+    "cube-rush-100.js",
+    "dimensional-core-v2_5.js",
+    "fart-obby-v3.js",
+    "flipside-dash.js",
+    "hookline-rush.js",
+    "hyper-tunnel-3-v7.js",
+    "nova-bastion.js",
+    "pulse-dash.js",
+    "run-from-rote-v3.js",
+    "solar-drift-intermediate.js",
+    "tetra-drop.js"
   ],
   "advancedgames": [
     "omega-core-advanced.js"
