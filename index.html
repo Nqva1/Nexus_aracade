@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark" data-dark-theme="obsidian" data-light-theme="daylight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS — Studio Arcade &amp; Library v18.6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- AMBIENT ATMOSPHERE -->
+  <div class="ambient-bg" id="ambient-bg">
+    <div class="glow-spot spot-1"></div>
+    <div class="glow-spot spot-2"></div>
+    <div class="glow-spot spot-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- ONBOARDING / FOLDER LINK GATE -->
+  <div class="setup-gate" id="setup-gate">
+    <div class="setup-card">
+      <div class="setup-logo">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+        </div>
+        <span>NEXUS</span>
+      </div>
+
+      <h1 id="setup-title">Link Your Local <code>games/</code> Folder</h1>
+      <p class="setup-lead" id="setup-lead">
+        Connect your <code>games</code> folder once so Nexus can load your <code>startergames/</code>, <code>intermediategames/</code>, and <code>advancedgames/</code> automatically.
+      </p>
+
+      <div class="setup-steps" id="setup-steps">
+        <div class="step-row">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Unzip the archive first</strong>
+            <span>Extract <code>NexusArcade-v18.6.zip</code> to a regular folder before opening <code>index.html</code>.</span>
+          </div>
+        </div>
+        <div class="step-row">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Click “Select games/ Folder” below</strong>
+            <span>Choose the <code>games</code> folder inside your extracted Nexus folder.</span>
+          </div>
+        </div>
+        <div class="step-row">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Instant offline sync</strong>
+            <span>Drop any <code>.js</code> game file into your tier folders anytime and click <code>↻</code> in the top bar.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-error-box" id="setup-error-box" style="display:none;"></div>
+
+      <button class="setup-primary-btn" id="setup-link-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span id="setup-btn-text">Select games/ Folder</span>
+      </button>
+
+      <button class="setup-skip-btn" id="setup-skip-btn">
+        Or skip for now &amp; drag-and-drop <code>.js</code> files directly onto the page
+      </button>
+
+      <p class="setup-footnote" id="setup-footnote">
+        Works in Chrome, Edge, or Brave • Runs 100% offline.
+      </p>
+    </div>
+  </div>
+
+  <!-- GAME QUICK-PREVIEW, CONTROLS & METADATA EDITOR MODAL -->
+  <div class="info-modal-backdrop" id="info-modal" role="dialog" aria-modal="true">
+    <div class="info-modal-card">
+      <button class="info-modal-close" id="info-modal-close" title="Close (Esc)">✕</button>
+
+      <!-- VIEW MODE -->
+      <div id="modal-view-pane">
+        <div class="info-modal-header">
+          <div class="info-modal-icon" id="modal-icon">🎮</div>
+          <div style="flex:1; min-width:0;">
+            <span class="info-modal-cat" id="modal-cat">CATEGORY</span>
+            <h2 id="modal-title">Game Title</h2>
+          </div>
+
+        </div>
+        <p class="info-modal-desc" id="modal-desc">Game description goes here.</p>
+
+        <div class="info-modal-stats">
+          <div class="stat-chip">
+            <span>Saved Best Score</span>
+            <strong id="modal-score">—</strong>
+          </div>
+          <div class="stat-chip">
+            <span>Total Playtime</span>
+            <strong id="modal-playtime">—</strong>
+          </div>
+          <div class="stat-chip">
+            <span>Source File</span>
+            <strong id="modal-file">Built-in</strong>
+          </div>
+        </div>
+
+        <div class="info-modal-controls">
+          <div class="controls-label">Controls &amp; Shortcuts</div>
+          <ul id="modal-controls-list"></ul>
+        </div>
+
+        <button class="setup-primary-btn" id="modal-play-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Launch Game
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRICING & SUBSCRIPTION PASS MODAL -->
+  <div class="info-modal-backdrop" id="pricing-modal" role="dialog" aria-modal="true">
+    <div class="info-modal-card" style="max-width: 500px;">
+      <button class="info-modal-close" id="pricing-modal-close" title="Close (Esc)">✕</button>
+      <div class="info-modal-header">
+        <div class="info-modal-icon" style="font-size:1.7rem;">💎</div>
+        <div style="flex:1; min-width:0;">
+          <span class="info-modal-cat">NEXUS VIP PASSES</span>
+          <h2 id="pricing-modal-title">Tier Pricing &amp; Passes</h2>
+        </div>
+      </div>
+
+      <div class="pricing-tiers-stack" style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;">
+        <div class="pricing-pass-box" style="padding:15px 16px; border-radius:var(--radius-lg); background:var(--surface-elevated); border:1px solid var(--border-2);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <strong style="font-size:1rem;">🟡 Intermediate Pass</strong>
+            <span class="stage-pill" style="color:#fbbf24; border-color:#fbbf24; background:rgba(245,158,11,0.14);">10-Day / 2-Week Pass</span>
+          </div>
+          <div style="font-size:1.1rem; font-weight:800; color:var(--text-1); margin-bottom:4px;">
+            40 Thai Baht <span style="font-weight:600; color:var(--text-2); font-size:0.86rem;">OR</span> 2 Brownies 🍫 <span style="font-weight:600; color:var(--text-2); font-size:0.86rem;">OR</span> 2 Tipcos 🧃
+          </div>
+          <p style="font-size:0.8rem; color:var(--text-2); line-height:1.45;">
+            Unlocks every game inside <code>intermediategames/</code> for 10 days (2 school weeks)!
+          </p>
+        </div>
+
+        <div class="pricing-pass-box" style="padding:15px 16px; border-radius:var(--radius-lg); background:var(--surface-elevated); border:1px dashed var(--border-1); opacity:0.88;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <strong style="font-size:1rem;">🔴 Advanced Pass</strong>
+            <span class="stage-pill" style="color:#fda4af; border-color:rgba(244,63,94,0.45); background:rgba(244,63,94,0.14);">COMING SOON</span>
+          </div>
+          <div style="font-size:0.95rem; font-weight:800; color:var(--text-2); margin-bottom:4px;">
+            Coming Soon 🚀
+          </div>
+          <p style="font-size:0.8rem; color:var(--text-2); line-height:1.45;">
+            Exclusive high-tier games in <code>advancedgames/</code> are currently in development. Stay tuned!
+          </p>
+        </div>
+      </div>
+
+      <div style="padding:11px 14px; border-radius:var(--radius-md); background:var(--accent-soft); border:1px solid var(--border-2); font-size:0.81rem; color:var(--text-1); margin-bottom:16px;">
+        📩 <strong>How to get your code:</strong> Copy your Player ID (<code id="pricing-modal-pid">NX-0000</code>) and contact <strong>Rote and Liban</strong> with 40฿, 2 brownies, or 2 Tipcos!
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="setup-primary-btn" id="pricing-copy-id-btn" style="flex:1;">
+          📋 Copy My Player ID
+        </button>
+        <button type="button" class="icon-pill-btn" id="pricing-go-store-btn" style="padding:0 16px; border-radius:var(--radius-lg);">
+          Enter Code →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAG & DROP OVERLAY -->
+  <div class="drop-overlay" id="drop-overlay">
+    <div class="drop-box">
+      <div class="drop-icon">📥</div>
+      <h2>Drop Game File (.js)</h2>
+      <p>Release to add and auto-categorize into your Nexus Library</p>
+    </div>
+  </div>
+
+  <!-- SLEEK NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-left-cluster">
+        <div class="logo" id="logo-home" title="Return to Library">
+          <div class="logo-mark">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </div>
+          <span>NEXUS</span>
+        </div>
+
+        <!-- TOP STUDIO NAVIGATION TABS -->
+        <nav class="studio-tabs" id="studio-tabs" aria-label="Studio Sections">
+          <button class="studio-tab active" data-tab="library">Library</button>
+          <button class="studio-tab" data-tab="genres">Categories</button>
+          <button class="studio-tab" data-tab="store">Store</button>
+          <button class="studio-tab" data-tab="favorites">
+            Favorites <span class="tab-badge" id="fav-tab-count">0</span>
+          </button>
+          <button class="studio-tab" data-tab="recent">Recent</button>
+          <button class="studio-tab" data-tab="achievements">
+            Trophies <span class="tab-badge" id="trophy-tab-count">0/9</span>
+          </button>
+          <button class="studio-tab" data-tab="stats">Stats</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <!-- PLAYER EXP & RANK PILL -->
+        <button class="rank-pill" id="nav-rank-pill" title="Player Rank & EXP">
+          <div class="rank-pill-top">
+            <span class="rank-lv-badge" id="nav-player-level">LV. 1</span>
+            <span class="rank-xp-mini" id="nav-player-xp">0 EXP</span>
+          </div>
+          <div class="rank-bar-track">
+            <div class="rank-bar-fill" id="nav-xp-fill"></div>
+          </div>
+        </button>
+
+        <!-- INSTANT LIGHT / DARK MODE TOGGLE -->
+        <button class="mode-switch-btn" id="quick-mode-btn" title="Switch Light / Dark Mode">
+          <span id="quick-mode-icon">🌙</span>
+          <span id="quick-mode-label">Dark</span>
+        </button>
+
+        <!-- LINKED FOLDER + REFRESH -->
+        <div class="folder-group">
+          <button class="folder-pill" id="link-folder-btn" title="Link or change your games/ folder">
+            <span class="folder-dot"></span>
+            <span id="folder-btn-label">Link games/</span>
+          </button>
+          <button class="refresh-folder-btn" id="refresh-folder-btn" title="Re-scan games/ folder">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- APPEARANCE & SETTINGS STUDIO POPOVER -->
+        <div class="theme-picker-wrap">
+          <button class="icon-pill-btn" id="settings-trigger-btn" title="Customize Light & Dark Themes + Settings">
+            🎨 Studio
+          </button>
+          <div class="theme-popover settings-popover" id="settings-popover">
+            <div class="theme-popover-title">Appearance Mode</div>
+            <div class="mode-segmented-control">
+              <button type="button" class="mode-seg-btn active" data-set-mode="dark">🌙 Dark Mode</button>
+              <button type="button" class="mode-seg-btn" data-set-mode="light">☀️ Light Mode</button>
+            </div>
+
+            <!-- DARK MODE CUSTOMIZATION PANEL -->
+            <div id="dark-mode-customizer">
+              <div class="theme-popover-title" style="margin-top:10px;">Dark Mode Palette</div>
+              <div class="theme-grid-mini">
+                <button type="button" class="theme-option active" data-mode-target="dark" data-theme="obsidian" data-label="Obsidian Violet">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#8b5cf6,#090a10)"></span>
+                  <strong>Obsidian</strong>
+                </button>
+                <button type="button" class="theme-option" data-mode-target="dark" data-theme="cyber" data-label="Cyber Cyan">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#06b6d4,#04101c)"></span>
+                  <strong>Cyber</strong>
+                </button>
+                <button type="button" class="theme-option" data-mode-target="dark" data-theme="crimson" data-label="Crimson Ember">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#f43f5e,#14070d)"></span>
+                  <strong>Crimson</strong>
+                </button>
+                <button type="button" class="theme-option" data-mode-target="dark" data-theme="emerald" data-label="Emerald Matrix">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#10b981,#04120c)"></span>
+                  <strong>Emerald</strong>
+                </button>
+              </div>
+            </div>
+
+            <!-- LIGHT MODE CUSTOMIZATION PANEL -->
+            <div id="light-mode-customizer" style="display:none;">
+              <div class="theme-popover-title" style="margin-top:10px;">Light Mode Palette</div>
+              <div class="theme-grid-mini">
+                <button type="button" class="theme-option active" data-mode-target="light" data-theme="daylight" data-label="Daylight Crisp">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#6366f1,#f4f6fb)"></span>
+                  <strong>Daylight</strong>
+                </button>
+                <button type="button" class="theme-option" data-mode-target="light" data-theme="warmpaper" data-label="Warm Sand">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#ea580c,#faf6f0)"></span>
+                  <strong>Warm Sand</strong>
+                </button>
+                <button type="button" class="theme-option" data-mode-target="light" data-theme="mint" data-label="Mint Breeze">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#059669,#effaf5)"></span>
+                  <strong>Mint</strong>
+                </button>
+                <button type="button" class="theme-option" data-mode-target="light" data-theme="sky" data-label="Sky Frost">
+                  <span class="opt-swatch" style="background:linear-gradient(135deg,#0284c7,#eff6ff)"></span>
+                  <strong>Sky Frost</strong>
+                </button>
+              </div>
+            </div>
+
+            <div class="theme-popover-title" style="margin-top:10px; border-top:1px solid var(--border-1); padding-top:8px;">Visual &amp; Layout Customizer</div>
+            <div class="customizer-controls">
+              <label class="customizer-row">
+                <span>Card Density</span>
+                <select id="density-select">
+                  <option value="cozy">Cozy</option>
+                  <option value="compact">Compact</option>
+                  <option value="spacious">Spacious</option>
+                </select>
+              </label>
+              <label class="customizer-row">
+                <span>Corner Style</span>
+                <select id="radius-select">
+                  <option value="rounded">Rounded</option>
+                  <option value="pill">Ultra Soft</option>
+                  <option value="sharp">Clean Sharp</option>
+                </select>
+              </label>
+              <label class="customizer-row">
+                <span>Background Grid</span>
+                <input type="checkbox" id="grid-toggle-chk" checked />
+              </label>
+            </div>
+
+            <div class="theme-popover-title" style="margin-top:10px; border-top:1px solid var(--border-1); padding-top:8px;">Memory &amp; Save Backup</div>
+            <button type="button" class="settings-action-row" id="export-memory-btn" title="Download all scores, playtime, EXP, trophies &amp; 3-slot saves as JSON">
+              <span>💾 Export All Memory</span>
+              <strong>.JSON</strong>
+            </button>
+            <button type="button" class="settings-action-row" id="import-memory-btn" title="Restore a previously exported memory JSON file">
+              <span>📂 Import Memory</span>
+              <strong>Restore</strong>
+            </button>
+            <input type="file" id="memory-file-picker" accept=".json,application/json" hidden />
+
+            <div class="theme-popover-title" style="margin-top:10px; border-top:1px solid var(--border-1); padding-top:8px;">Quick Actions</div>
+            <button type="button" class="settings-action-row" id="sfx-toggle-btn">
+              <span>🔊 Hub Sound Effects</span>
+              <strong id="sfx-state-label">ON</strong>
+            </button>
+            <button type="button" class="settings-action-row" id="random-btn">
+              <span>🎲 Launch Random Game</span>
+              <strong>Go →</strong>
+            </button>
+            <button type="button" class="settings-action-row" id="import-btn">
+              <span>➕ Add .js File Manually</span>
+              <strong>Browse</strong>
+            </button>
+            <input type="file" id="file-picker" accept=".js" multiple hidden />
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HUB / STUDIO VIEW -->
+    <section id="hub-view">
+      <!-- TIER UPGRADE PROMO BANNER -->
+      <div class="upgrade-ad-banner" id="nexus-ad-banner">
+        <div class="upgrade-ad-content">
+          <span class="upgrade-ad-tag" id="ad-badge">TIER UPGRADE</span>
+          <div class="upgrade-ad-copy">
+            <strong id="ad-headline">Unlock Intermediate &amp; Advanced Game Packs</strong>
+            <span id="ad-subtext">To upgrade, contact <strong>Rote and Liban</strong> with your Player ID!</span>
+          </div>
+        </div>
+        <div class="upgrade-ad-actions">
+          <button type="button" class="icon-pill-btn" data-see-pricing="1" style="border-color:var(--border-2);">💰 See Pricing</button>
+          <button type="button" class="upgrade-ad-btn" id="ad-cta-btn">Upgrade Now →</button>
+          <button type="button" class="ad-dismiss-btn" id="ad-dismiss-btn" title="Dismiss">✕</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: MAIN LIBRARY (1 UNIFIED LIST WITH TIER FILTER PILLS) -->
+      <div id="tab-panel-library">
+        <!-- HERO SPOTLIGHT -->
+        <div class="hero-card" id="hero-banner"></div>
+
+        <!-- INLINE LIBRARY UPGRADE PROMO -->
+        <div class="inline-promo-strip" id="library-inline-promo">
+          <div class="inline-promo-left">
+            <span class="upgrade-ad-tag">VIP ACCESS</span>
+            <span>Want more games? Get the <strong>Intermediate Pass</strong> (40฿ / 2 Brownies / 2 Tipcos) from <strong>Rote and Liban</strong>!</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="icon-pill-btn" data-see-pricing="1">💰 See Pricing</button>
+            <button type="button" class="upgrade-ad-btn" data-go-store="1">Upgrade Now →</button>
+          </div>
+        </div>
+
+        <!-- PINNED FAVORITES & RECENTLY PLAYED STRIP -->
+        <div id="quick-shelves-area"></div>
+
+        <!-- UNIFIED 1-LIST HEADER -->
+        <div class="section-bar">
+          <div>
+            <h2>All Library Games <span class="count-inline" id="game-count">0</span></h2>
+            <p class="section-sub">Unified 1-list catalog across all unlocked packs • Filter by tier or search below</p>
+          </div>
+          <div class="library-controls-cluster">
+            <div class="tier-filter-pills" id="tier-filter-pills">
+              <button type="button" class="pill active" data-tier-filter="all">All</button>
+              <button type="button" class="pill" data-tier-filter="starter">🟢 Starter</button>
+              <button type="button" class="pill" data-tier-filter="intermediate">🟡 Intermediate</button>
+              <button type="button" class="pill" data-tier-filter="advanced">🔴 Advanced</button>
+              <button type="button" class="pill" id="shuffle-library-btn" title="Randomize Library Order">🔀 Shuffle</button>
+            </div>
+            <div class="library-search-bar">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="search-input" placeholder="Search games..." autocomplete="off" />
+              <button type="button" class="search-clear-btn" id="search-clear-btn" title="Clear search" style="display:none;">✕</button>
+              <kbd id="search-kbd">/</kbd>
+            </div>
+          </div>
+        </div>
+
+        <!-- UNIFIED 1-LIST GRID + LOCKED PACK UPGRADE STRIPS -->
+        <div class="categories-wrapper" id="tier-shelves-wrapper"></div>
+
+        <!-- BOTTOM SHOWCASE ADVERTISEMENT BANNER -->
+        <div class="upgrade-ad-banner" style="margin-top:26px; margin-bottom:0;">
+          <div class="upgrade-ad-content">
+            <span class="upgrade-ad-tag">LIMITED PASS</span>
+            <div class="upgrade-ad-copy">
+              <strong>🟡 Intermediate Pass — Only 40 Thai Baht, 2 Brownies, or 2 Tipcos!</strong>
+              <span>Unlock extra games for 10 days (2 school weeks). 🔴 Advanced Pass — Coming Soon! Contact <strong>Rote and Liban</strong>.</span>
+            </div>
+          </div>
+          <div class="upgrade-ad-actions">
+            <button type="button" class="icon-pill-btn" data-see-pricing="1">💰 See Pricing</button>
+            <button type="button" class="upgrade-ad-btn" data-go-store="1">Redeem Code →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GAME CATEGORIES (GENRE SHELVES) -->
+      <div id="tab-panel-genres" style="display:none;">
+        <div class="section-bar">
+          <div>
+            <h2>Game Categories <span class="count-inline" id="genre-game-count">0</span></h2>
+            <p class="section-sub">Browse all unlocked games grouped and filtered by actual game genre</p>
+          </div>
+          <div class="library-controls-cluster">
+            <div class="sort-select-wrap">
+              <label for="sort-select">Sort:</label>
+              <select id="sort-select">
+                <option value="category">Genre Shelves</option>
+                <option value="most-played">Most Played</option>
+                <option value="recent">Recently Played</option>
+                <option value="high-score">Highest Score</option>
+                <option value="unplayed">Unplayed First</option>
+                <option value="az">Title (A – Z)</option>
+                <option value="za">Title (Z – A)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="inline-promo-strip">
+          <div class="inline-promo-left">
+            <span class="upgrade-ad-tag">PRO PACKS</span>
+            <span>Unlock extra genres &amp; pro titles — contact <strong>Rote and Liban</strong> in the Store tab!</span>
+          </div>
+          <button type="button" class="upgrade-ad-btn" data-go-store="1">Contact &amp; Unlock →</button>
+        </div>
+
+        <div class="filter-pills-bar">
+          <div class="filter-pills" id="filter-pills"></div>
+        </div>
+
+        <div class="categories-wrapper" id="categories-wrapper"></div>
+      </div>
+
+      <!-- TAB 3: STORE & TIER UNLOCKS -->
+      <div id="tab-panel-store" style="display:none;"></div>
+
+      <!-- TAB 4: FAVORITES -->
+      <div id="tab-panel-favorites" style="display:none;"></div>
+
+      <!-- TAB 5: RECENTLY PLAYED -->
+      <div id="tab-panel-recent" style="display:none;"></div>
+
+      <!-- TAB 6: TROPHIES & MILESTONES -->
+      <div id="tab-panel-achievements" style="display:none;"></div>
+
+      <!-- TAB 7: STUDIO TELEMETRY & STATS -->
+      <div id="tab-panel-stats" style="display:none;"></div>
+    </section>
+
+    <!-- THEATER STAGE VIEW -->
+    <section id="game-stage">
+      <div class="stage-bar">
+        <button class="stage-btn" id="back-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Library
+        </button>
+
+        <div class="stage-center">
+          <span class="stage-pill" id="stage-category">CATEGORY</span>
+          <h2 id="active-game-title">Game Title</h2>
+          <span class="stage-session-timer" id="stage-session-timer" title="Active Session Time">00:00</span>
+        </div>
+
+        <div class="stage-actions">
+          <button class="stage-btn" id="stage-fav-btn" title="Pin / Unpin Favorite">
+            ☆ Favorite
+          </button>
+          <button class="stage-btn" id="stage-controls-btn" title="View Controls & Edit Card">
+            ⓘ Controls / Edit
+          </button>
+          <button class="stage-btn" id="restart-btn" title="Restart Game">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Restart
+          </button>
+          <button class="stage-btn" id="fullscreen-btn" title="Toggle Fullscreen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            Fullscreen
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-shell" id="stage-shell">
+        <div id="game-container"></div>
+      </div>
+      <div class="stage-upgrade-footer" id="stage-upgrade-footer">
+        <span>🔥 Enjoying Nexus? Unlock <strong>Intermediate</strong> (40฿ / 2 Brownies / 2 Tipcos) • <strong>Advanced</strong> Coming Soon!</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="icon-pill-btn" data-see-pricing="1" style="padding:5px 11px; font-size:0.74rem;">💰 See Pricing</button>
+          <button type="button" class="upgrade-ad-btn" data-go-store="1" style="padding:5px 12px; font-size:0.74rem;">Open Store →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="nexus-toast" id="nexus-toast"></div>
+
+  <script src="hub.js"></script>
+</body>
+</html>
