@@ -1,6 +1,22 @@
 {
   "startergames": [
-    "neon-pulse-starter.js"
+    "DinoBash.js",
+    "apex-cps-lab.js",
+    "brick-buster-v3.js",
+    "castle-catapult-v4.js",
+    "doodle-food-sports-v2.js",
+    "gem-manor-tycoon-v3.js",
+    "google-snake.js",
+    "grapple-climb-v5.js",
+    "neon-pong-v2.js",
+    "neon-pulse-starter.js",
+    "orbit-drift.js",
+    "orbital-core.js",
+    "penguin-ice-slide.js",
+    "poop-blast-obby.js",
+    "prism-laser-grid-v6.js",
+    "shadow-dash.js",
+    "slime-merge-drop-v3.js"
   ],
   "intermediategames": [
     "solar-drift-intermediate.js"
