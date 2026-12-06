@@ -483,6 +483,31 @@ const sfxStateLabel = document.getElementById('sfx-state-label');
 const themeOptions = document.querySelectorAll('.theme-option');
 const nexusToast = document.getElementById('nexus-toast');
 
+// =========================================
+// STUDIO BOOT LOADING SCREEN CONTROLLER
+// =========================================
+const bootLoaderEl = document.getElementById('nexus-boot-loader');
+const bootBarFillEl = document.getElementById('nexus-boot-bar-fill');
+const bootStatusEl = document.getElementById('nexus-boot-status');
+
+function updateBootLoader(pct, statusText) {
+  if (bootBarFillEl && typeof pct === 'number') {
+    bootBarFillEl.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+  if (bootStatusEl && statusText) {
+    bootStatusEl.textContent = statusText;
+  }
+}
+
+function hideBootLoader() {
+  if (!bootLoaderEl || bootLoaderEl.classList.contains('loaded')) return;
+  updateBootLoader(100, 'Ready!');
+  setTimeout(() => {
+    bootLoaderEl.classList.add('loaded');
+  }, 180);
+}
+
+
 let activeTab = 'library';
 let activeCategory = 'All';
 let sortMode = 'category';
@@ -1203,11 +1228,16 @@ async function scanLinkedFolder(dirHandle, notifyUser = false, silentIfUnchanged
 
   let loadedGamesCount = 0;
   const failedFiles = [];
+  const totalFolderFiles = folderFiles.length;
+  updateBootLoader(25, totalFolderFiles > 0 ? `Loading games (0 / ${totalFolderFiles})...` : 'Checking games folder...');
 
-  for (const item of folderFiles) {
+  for (let idx = 0; idx < folderFiles.length; idx++) {
+    const item = folderFiles[idx];
     const code = await item.file.text();
     const beforeCount = window.ARCADE_GAMES.length;
     const res = executeGameCodeSafely(code, item.relPath);
+    const pct = 25 + Math.round(((idx + 1) / Math.max(1, totalFolderFiles)) * 70);
+    updateBootLoader(pct, `Loading games (${idx + 1} / ${totalFolderFiles})...`);
 
     if (res.added > 0) {
       loadedGamesCount += res.added;
@@ -2444,28 +2474,35 @@ document.addEventListener('visibilitychange', () => {
 
 // Boot Sequence
 (async function initHub() {
-  applyAppearanceSettings();
+  try {
+    updateBootLoader(15, 'Applying studio theme...');
+    applyAppearanceSettings();
 
-  loadSavedImportedGames();
-  evaluateTrophies(false);
+    loadSavedImportedGames();
+    evaluateTrophies(false);
 
-  if (window.location.protocol.startsWith('http')) {
-    // Hosted on GitHub Pages / web server: no local Link games/ folder needed
-    setupGate.classList.add('hidden');
-    if (linkFolderBtn) {
-      linkFolderBtn.style.cursor = 'default';
-      linkFolderBtn.title = 'Games synced automatically from GitHub';
-    }
-    const ok = await loadGamesFromWebManifest();
-    if (!ok) renderAllViews();
-  } else {
-    savedDirHandle = await loadDirHandle();
-    if (savedDirHandle) {
-      await scanLinkedFolder(savedDirHandle, false);
+    if (window.location.protocol.startsWith('http')) {
+      // Hosted on GitHub Pages / web server: no local Link games/ folder needed
+      setupGate.classList.add('hidden');
+      if (linkFolderBtn) {
+        linkFolderBtn.style.cursor = 'default';
+        linkFolderBtn.title = 'Games synced automatically from GitHub';
+      }
+      updateBootLoader(25, 'Fetching catalog...');
+      const ok = await loadGamesFromWebManifest();
+      if (!ok) renderAllViews();
     } else {
-      setupGate.classList.remove('hidden');
-      renderAllViews();
+      updateBootLoader(25, 'Checking local library...');
+      savedDirHandle = await loadDirHandle();
+      if (savedDirHandle) {
+        await scanLinkedFolder(savedDirHandle, false);
+      } else {
+        setupGate.classList.remove('hidden');
+        renderAllViews();
+      }
     }
+  } finally {
+    hideBootLoader();
   }
 })();
 
@@ -2669,16 +2706,26 @@ async function loadGamesFromWebManifest() {
       { key: 'advancedgames', tier: 'advanced' }
     ];
 
-    let loadedCount = 0;
+    const queue = [];
     for (const { key, tier } of tierMap) {
       if (!unlockedTiers.has(tier)) continue;
       const files = Array.isArray(manifest[key]) ? manifest[key] : [];
       for (const fileName of files) {
-        if (typeof fileName !== 'string' || !fileName.endsWith('.js')) continue;
-        const relPath = `games/${key}/${fileName}`;
-        try {
-          const jsRes = await fetch(`${relPath}?v=${Date.now()}`, { cache: 'no-store' });
-          if (!jsRes.ok) continue;
+        if (typeof fileName === 'string' && fileName.endsWith('.js')) {
+          queue.push({ tier, relPath: `games/${key}/${fileName}` });
+        }
+      }
+    }
+
+    const totalQueue = queue.length;
+    updateBootLoader(30, totalQueue > 0 ? `Loading games (0 / ${totalQueue})...` : 'Finalizing library...');
+
+    let loadedCount = 0;
+    for (let idx = 0; idx < queue.length; idx++) {
+      const { tier, relPath } = queue[idx];
+      try {
+        const jsRes = await fetch(`${relPath}?v=${Date.now()}`, { cache: 'no-store' });
+        if (jsRes.ok) {
           const code = await jsRes.text();
           const beforeCount = window.ARCADE_GAMES.length;
           const execRes = executeGameCodeSafely(code, relPath);
@@ -2691,10 +2738,12 @@ async function loadGamesFromWebManifest() {
               window.ARCADE_GAMES[i]._rawCode = code;
             }
           }
-        } catch (e) {
-          console.warn('Failed to load game from manifest:', relPath, e);
         }
+      } catch (e) {
+        console.warn('Failed to load game from manifest:', relPath, e);
       }
+      const pct = 30 + Math.round(((idx + 1) / Math.max(1, totalQueue)) * 65);
+      updateBootLoader(pct, `Loading games (${idx + 1} / ${totalQueue})...`);
     }
 
     setupGate.classList.add('hidden');
