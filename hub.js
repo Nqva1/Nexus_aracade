@@ -1589,11 +1589,11 @@ function renderTierLibrary() {
     tierShelvesWrapper.innerHTML = `
       <div class="empty-library-box">
         <h3>No Games Loaded Yet</h3>
-        <p>Click <strong>Link games/</strong> in the top bar to connect your <code>games</code> folder, or drag and drop <code>.js</code> files onto this window.</p>
-        <button class="import-btn" id="empty-link-btn" style="margin-top:12px;">📁 Link games/ Folder</button>
+        <p>${window.location.protocol.startsWith('http') ? 'Upload <code>.js</code> game files to your GitHub <code>games/</code> folders or drag and drop <code>.js</code> files onto this window.' : 'Click <strong>Link games/</strong> in the top bar to connect your <code>games</code> folder, or drag and drop <code>.js</code> files onto this window.'}</p>
+        <button class="import-btn" id="empty-link-btn" style="margin-top:12px;">${window.location.protocol.startsWith('http') ? '↻ Sync Games' : '📁 Link games/ Folder'}</button>
       </div>
     `;
-    document.getElementById('empty-link-btn').onclick = () => promptLinkGamesFolder(false);
+    document.getElementById('empty-link-btn').onclick = () => window.location.protocol.startsWith('http') ? loadGamesFromWebManifest() : promptLinkGamesFolder(false);
     return;
   }
 
@@ -2295,8 +2295,13 @@ setupSkipBtn.addEventListener('click', () => {
   setupGate.classList.add('hidden');
   showToast('Tip: Drag & drop any .js game file anywhere on the page!');
 });
-linkFolderBtn.addEventListener('click', () => {
+linkFolderBtn.addEventListener('click', async () => {
   SoundFX.click();
+  if (window.location.protocol.startsWith('http')) {
+    const ok = await loadGamesFromWebManifest();
+    if (ok) showToast('✓ Games synced from GitHub!');
+    return;
+  }
   promptLinkGamesFolder(true);
 });
 
@@ -2444,13 +2449,23 @@ document.addEventListener('visibilitychange', () => {
   loadSavedImportedGames();
   evaluateTrophies(false);
 
-  savedDirHandle = await loadDirHandle();
-  if (savedDirHandle) {
-    await scanLinkedFolder(savedDirHandle, false);
-  } else if (window.location.protocol.startsWith('http')) {
-    await loadGamesFromWebManifest();
+  if (window.location.protocol.startsWith('http')) {
+    // Hosted on GitHub Pages / web server: no local Link games/ folder needed
+    setupGate.classList.add('hidden');
+    if (linkFolderBtn) {
+      linkFolderBtn.style.cursor = 'default';
+      linkFolderBtn.title = 'Games synced automatically from GitHub';
+    }
+    const ok = await loadGamesFromWebManifest();
+    if (!ok) renderAllViews();
   } else {
-    renderAllViews();
+    savedDirHandle = await loadDirHandle();
+    if (savedDirHandle) {
+      await scanLinkedFolder(savedDirHandle, false);
+    } else {
+      setupGate.classList.remove('hidden');
+      renderAllViews();
+    }
   }
 })();
 
