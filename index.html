@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS — Studio Arcade &amp; Library v18.6</title>
+  <title>NEXUS — Studio Arcade &amp; Library v18.7</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
@@ -332,6 +332,7 @@
   <!-- GAME QUICK-PREVIEW, CONTROLS & METADATA EDITOR MODAL -->
   <div class="info-modal-backdrop" id="info-modal" role="dialog" aria-modal="true">
     <div class="info-modal-card">
+      <div class="bottom-sheet-handle" aria-hidden="true"></div>
       <button class="info-modal-close" id="info-modal-close" title="Close (Esc)">✕</button>
 
       <!-- VIEW MODE -->
@@ -471,6 +472,13 @@
       </div>
 
       <div class="nav-right">
+        <!-- MOBILE COLLAPSIBLE SEARCH TRIGGER -->
+        <button type="button" class="mobile-search-toggle-btn" id="mobile-search-toggle-btn" title="Search Games" aria-label="Search Games">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
         <!-- PLAYER EXP & RANK PILL -->
         <button class="rank-pill" id="nav-rank-pill" title="Player Rank & EXP">
           <div class="rank-pill-top">
@@ -512,6 +520,13 @@
             <div class="mode-segmented-control">
               <button type="button" class="mode-seg-btn active" data-set-mode="dark">🌙 Dark Mode</button>
               <button type="button" class="mode-seg-btn" data-set-mode="light">☀️ Light Mode</button>
+            </div>
+
+            <div class="theme-popover-title" style="margin-top:10px;">Device Layout Mode</div>
+            <div class="device-segmented-control" id="device-segmented-control">
+              <button type="button" class="device-seg-btn active" data-set-device="auto">⚡ Auto</button>
+              <button type="button" class="device-seg-btn" data-set-device="mobile">📱 Mobile</button>
+              <button type="button" class="device-seg-btn" data-set-device="desktop">🖥️ Desktop</button>
             </div>
 
             <!-- DARK MODE CUSTOMIZATION PANEL -->
@@ -753,51 +768,66 @@
       <div id="tab-panel-stats" style="display:none;"></div>
     </section>
 
-    <!-- THEATER STAGE VIEW -->
-    <section id="game-stage">
-      <div class="stage-bar">
-        <button class="stage-btn" id="back-btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          Library
-        </button>
-
-        <div class="stage-center">
-          <span class="stage-pill" id="stage-category">CATEGORY</span>
-          <h2 id="active-game-title">Game Title</h2>
-          <span class="stage-session-timer" id="stage-session-timer" title="Active Session Time">00:00</span>
+    <!-- THEATER STAGE & FULL-BLEED MOBILE OVERLAY VIEW -->
+    <section id="game-stage" class="game-overlay-stage">
+      <div id="game-overlay" class="game-overlay-frame">
+        <!-- COMPACT FLOATING PILL BAR (USED ON MOBILE/TABLET OVERLAY) -->
+        <div class="mobile-stage-pill-bar" id="mobile-stage-pill-bar">
+          <button type="button" class="mobile-pill-btn mobile-pill-hub" id="mobile-back-btn">
+            ← Hub
+          </button>
+          <span class="mobile-pill-title" id="mobile-active-game-title">Game</span>
+          <div class="mobile-pill-actions">
+            <button type="button" class="mobile-pill-btn" id="mobile-controls-btn">Controls</button>
+            <button type="button" class="mobile-pill-btn" id="mobile-restart-btn" title="Restart">↻</button>
+            <button type="button" class="mobile-pill-btn" id="mobile-fullscreen-btn">Fullscreen</button>
+          </div>
         </div>
 
-        <div class="stage-actions">
-          <button class="stage-btn" id="stage-fav-btn" title="Pin / Unpin Favorite">
-            ☆ Favorite
-          </button>
-          <button class="stage-btn" id="stage-controls-btn" title="View Controls & Edit Card">
-            ⓘ Controls / Edit
-          </button>
-          <button class="stage-btn" id="restart-btn" title="Restart Game">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        <div class="stage-bar">
+          <button class="stage-btn" id="back-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
-            Restart
+            Library
           </button>
-          <button class="stage-btn" id="fullscreen-btn" title="Toggle Fullscreen">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <polyline points="9 21 3 21 3 15"></polyline>
-              <line x1="21" y1="3" x2="14" y2="10"></line>
-              <line x1="3" y1="21" x2="10" y2="14"></line>
-            </svg>
-            Fullscreen
-          </button>
-        </div>
-      </div>
 
-      <div class="stage-shell" id="stage-shell">
-        <div id="game-container"></div>
+          <div class="stage-center">
+            <span class="stage-pill" id="stage-category">CATEGORY</span>
+            <h2 id="active-game-title">Game Title</h2>
+            <span class="stage-session-timer" id="stage-session-timer" title="Active Session Time">00:00</span>
+          </div>
+
+          <div class="stage-actions">
+            <button class="stage-btn" id="stage-fav-btn" title="Pin / Unpin Favorite">
+              ☆ Favorite
+            </button>
+            <button class="stage-btn" id="stage-controls-btn" title="View Controls & Edit Card">
+              ⓘ Controls / Edit
+            </button>
+            <button class="stage-btn" id="restart-btn" title="Restart Game">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Restart
+            </button>
+            <button class="stage-btn" id="fullscreen-btn" title="Toggle Fullscreen">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              Fullscreen
+            </button>
+          </div>
+        </div>
+
+        <div class="stage-shell" id="stage-shell">
+          <div id="game-container"></div>
+        </div>
       </div>
       <div class="stage-upgrade-footer" id="stage-upgrade-footer">
         <span>🔥 Enjoying Nexus? Unlock <strong>Intermediate</strong> (40฿ / 2 Brownies / 2 Tipcos) • <strong>Advanced</strong> Coming Soon!</span>

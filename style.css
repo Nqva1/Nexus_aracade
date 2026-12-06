@@ -1423,3 +1423,770 @@ main {
   object-fit: cover;
   display: block;
 }
+
+
+/* =========================================
+   7. ADAPTIVE MOBILE / TABLET / DESKTOP OVERLAY SYSTEM
+   ========================================= */
+
+/* Desktop defaults for new mobile elements */
+.mobile-search-toggle-btn,
+.mobile-stage-pill-bar,
+.bottom-sheet-handle {
+  display: none;
+}
+
+.device-segmented-control {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-1);
+}
+
+.device-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 6px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.device-seg-btn.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+.game-overlay-frame {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* =========================================
+   TABLET / iPAD MODE (640px – 1024px OR body[data-device="tablet"])
+   ========================================= */
+@media (max-width: 1024px) and (min-width: 641px) {
+  body:not([data-device="desktop"]) .navbar {
+    padding: 8px 14px;
+  }
+
+  body:not([data-device="desktop"]) .nav-inner {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  body:not([data-device="desktop"]) .nav-left-cluster {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  body:not([data-device="desktop"]) .studio-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+
+  body:not([data-device="desktop"]) .studio-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  body:not([data-device="desktop"]) .studio-tab {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  body:not([data-device="desktop"]) .games-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  body:not([data-device="desktop"]) .card-cover {
+    height: 144px;
+  }
+
+  body:not([data-device="desktop"]) .tier-filter-pills,
+  body:not([data-device="desktop"]) .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  body:not([data-device="desktop"]) .tier-filter-pills::-webkit-scrollbar,
+  body:not([data-device="desktop"]) .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  body:not([data-device="desktop"]) .pill {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 7px 15px;
+  }
+}
+
+body[data-device="tablet"] .games-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+body[data-device="tablet"] .card-cover {
+  height: 144px;
+}
+
+body[data-device="tablet"] .tier-filter-pills,
+body[data-device="tablet"] .filter-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+body[data-device="tablet"] .pill {
+  flex-shrink: 0;
+  min-height: 38px;
+}
+
+/* =========================================
+   PHONE / MOBILE OVERLAY MODE (< 640px OR body[data-device="mobile"])
+   ========================================= */
+@media (max-width: 640px) {
+  body:not([data-device="desktop"]) .navbar {
+    padding: 8px 12px;
+  }
+
+  body:not([data-device="desktop"]) .nav-inner {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  body:not([data-device="desktop"]) .nav-left-cluster {
+    width: 100%;
+    gap: 8px;
+  }
+
+  body:not([data-device="desktop"]) .logo span {
+    font-size: 1rem;
+    letter-spacing: 1.5px;
+  }
+
+  /* Horizontal scrollable studio tab strip — zero wrapping clutter */
+  body:not([data-device="desktop"]) .studio-tabs {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 3px;
+  }
+
+  body:not([data-device="desktop"]) .studio-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  body:not([data-device="desktop"]) .studio-tab {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  /* Condensed mobile top bar actions */
+  body:not([data-device="desktop"]) .nav-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  body:not([data-device="desktop"]) .rank-pill {
+    min-width: 104px;
+    padding: 4px 9px;
+  }
+
+  body:not([data-device="desktop"]) .folder-group {
+    display: none;
+  }
+
+  body:not([data-device="desktop"]) .mobile-search-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-2);
+    color: var(--text-1);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  body:not([data-device="desktop"]) .mobile-search-toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  body:not([data-device="desktop"]) .mode-switch-btn,
+  body:not([data-device="desktop"]) .icon-pill-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+
+  body:not([data-device="desktop"]) main {
+    padding: 14px 12px 76px;
+  }
+
+  /* Compact Hero & Banners on Phone */
+  body:not([data-device="desktop"]) .hero-card {
+    padding: 18px 16px;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  body:not([data-device="desktop"]) .hero-title {
+    font-size: 1.35rem;
+  }
+
+  body:not([data-device="desktop"]) .hero-desc {
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+
+  body:not([data-device="desktop"]) .hero-emblem {
+    width: 84px;
+    height: 84px;
+    font-size: 2.4rem;
+    align-self: flex-end;
+  }
+
+  body:not([data-device="desktop"]) .upgrade-ad-banner {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  /* Horizontal scrollable category & tier pills */
+  body:not([data-device="desktop"]) .library-controls-cluster {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  body:not([data-device="desktop"]) .tier-filter-pills,
+  body:not([data-device="desktop"]) .filter-pills {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  body:not([data-device="desktop"]) .tier-filter-pills::-webkit-scrollbar,
+  body:not([data-device="desktop"]) .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  body:not([data-device="desktop"]) .pill {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  /* Collapsible Mobile Search Bar */
+  body:not([data-device="desktop"]) .library-search-bar {
+    display: none;
+    width: 100%;
+  }
+
+  body:not([data-device="desktop"]).mobile-search-open .library-search-bar {
+    display: flex;
+  }
+
+  body:not([data-device="desktop"]) #search-input {
+    min-height: 40px;
+    font-size: 0.88rem;
+  }
+
+  body:not([data-device="desktop"]) .library-search-bar kbd {
+    display: none;
+  }
+
+  /* Mobile Game Cards: 1 full-width card per row in portrait with large 88x88 left artwork */
+  body:not([data-device="desktop"]) .games-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  body:not([data-device="desktop"]) .game-card {
+    flex-direction: row;
+    align-items: stretch;
+    min-height: 104px;
+  }
+
+  body:not([data-device="desktop"]) .card-cover {
+    width: 104px;
+    min-width: 104px;
+    height: auto;
+    min-height: 104px;
+    padding: 8px;
+    flex-shrink: 0;
+  }
+
+  body:not([data-device="desktop"]) .card-cover.has-picture {
+    padding: 8px;
+  }
+
+  body:not([data-device="desktop"]) .card-icon {
+    width: 88px;
+    height: 88px;
+    border-radius: calc(var(--radius-md) + 2px);
+    overflow: hidden;
+    font-size: 2.5rem;
+  }
+
+  body:not([data-device="desktop"]) .card-tag {
+    display: none;
+  }
+
+  body:not([data-device="desktop"]) .card-top-actions {
+    top: 8px;
+    right: 8px;
+  }
+
+  body:not([data-device="desktop"]) .card-mini-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 0.82rem;
+  }
+
+  body:not([data-device="desktop"]) .card-badges-row {
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    flex-wrap: wrap;
+  }
+
+  body:not([data-device="desktop"]) .card-launch-dot {
+    display: none;
+  }
+
+  body:not([data-device="desktop"]) .card-content {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  body:not([data-device="desktop"]) .card-title {
+    font-size: 1rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  body:not([data-device="desktop"]) .card-desc {
+    font-size: 0.8rem;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Landscape Mobile: 2 large cards per row with prominent 136px top icon banner */
+  @media (orientation: landscape) {
+    body:not([data-device="desktop"]) .games-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    body:not([data-device="desktop"]) .game-card {
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    body:not([data-device="desktop"]) .card-cover {
+      width: 100%;
+      height: 136px;
+      min-height: 136px;
+      padding: 0;
+    }
+
+    body:not([data-device="desktop"]) .card-cover.has-picture {
+      padding: 0;
+    }
+
+    body:not([data-device="desktop"]) .card-icon {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+
+    body:not([data-device="desktop"]) .card-tag {
+      display: block;
+    }
+  }
+
+  /* Full-bleed edge-to-edge mobile game overlay (100dvh x 100vw) */
+  body:not([data-device="desktop"]) #game-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    width: 100vw;
+    height: 100dvh;
+    background: #05070c;
+    padding: 0;
+    margin: 0;
+  }
+
+  body:not([data-device="desktop"]) #game-overlay {
+    width: 100vw;
+    height: 100dvh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body:not([data-device="desktop"]) .stage-bar,
+  body:not([data-device="desktop"]) .stage-upgrade-footer {
+    display: none !important;
+  }
+
+  body:not([data-device="desktop"]) .mobile-stage-pill-bar {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 980;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: min(94vw, 520px);
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: rgba(10, 13, 24, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  body:not([data-device="desktop"]) .mobile-pill-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+
+  body:not([data-device="desktop"]) .mobile-pill-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  body:not([data-device="desktop"]) .mobile-pill-btn {
+    min-height: 32px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  body:not([data-device="desktop"]) .mobile-pill-hub {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  body:not([data-device="desktop"]) .stage-shell {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #05070c !important;
+    box-shadow: none !important;
+    flex: 1 1 auto;
+  }
+
+  body:not([data-device="desktop"]) #game-container {
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* Bottom-Sheet Controls Drawer on Mobile */
+  body:not([data-device="desktop"]) .info-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  body:not([data-device="desktop"]) .info-modal-card {
+    max-width: 100%;
+    width: 100%;
+    max-height: 86dvh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0;
+    padding: 14px 20px calc(22px + env(safe-area-inset-bottom));
+    border-bottom: none;
+    animation: nexusSheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body:not([data-device="desktop"]) .bottom-sheet-handle {
+    display: block;
+    width: 42px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.45);
+    margin: 0 auto 14px;
+  }
+
+  body:not([data-device="desktop"]) .info-modal-close {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+
+  body:not([data-device="desktop"]) .info-modal-desc {
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  body:not([data-device="desktop"]) #modal-controls-list {
+    font-size: 0.94rem;
+    gap: 8px;
+  }
+
+  body:not([data-device="desktop"]) #modal-play-btn {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+}
+
+/* Explicit Mobile Preview Mode when toggled from a Desktop browser */
+body[data-device="mobile"] .mobile-search-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-2);
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+body[data-device="mobile"] .studio-tabs,
+body[data-device="mobile"] .tier-filter-pills,
+body[data-device="mobile"] .filter-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body[data-device="mobile"] .studio-tab,
+body[data-device="mobile"] .pill {
+  flex-shrink: 0;
+  min-height: 38px;
+}
+
+body[data-device="mobile"] .games-grid {
+  grid-template-columns: 1fr;
+  max-width: 520px;
+  margin: 0 auto;
+  gap: 12px;
+}
+
+body[data-device="mobile"] .game-card {
+  flex-direction: row;
+  min-height: 104px;
+}
+
+body[data-device="mobile"] .card-cover {
+  width: 104px;
+  min-width: 104px;
+  height: auto;
+  min-height: 104px;
+  padding: 8px;
+}
+
+body[data-device="mobile"] .card-cover.has-picture {
+  padding: 8px;
+}
+
+body[data-device="mobile"] .card-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: calc(var(--radius-md) + 2px);
+  overflow: hidden;
+  font-size: 2.5rem;
+}
+
+body[data-device="mobile"] .card-tag,
+body[data-device="mobile"] .card-launch-dot {
+  display: none;
+}
+
+body[data-device="mobile"] .card-content {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  justify-content: center;
+}
+
+body[data-device="mobile"] #game-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  width: 100vw;
+  height: 100dvh;
+  background: #05070c;
+  padding: 0;
+}
+
+body[data-device="mobile"] #game-overlay {
+  width: 100vw;
+  height: 100dvh;
+}
+
+body[data-device="mobile"] .stage-bar,
+body[data-device="mobile"] .stage-upgrade-footer {
+  display: none !important;
+}
+
+body[data-device="mobile"] .mobile-stage-pill-bar {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 980;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(94vw, 520px);
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(10, 13, 24, 0.82);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+body[data-device="mobile"] .mobile-pill-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+body[data-device="mobile"] .mobile-pill-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+body[data-device="mobile"] .mobile-pill-btn {
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body[data-device="mobile"] .mobile-pill-hub {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+body[data-device="mobile"] .stage-shell {
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+body[data-device="mobile"] #game-container {
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  border-radius: 0 !important;
+}
+
+body[data-device="mobile"] .info-modal-backdrop {
+  align-items: flex-end;
+  padding: 0;
+}
+
+body[data-device="mobile"] .info-modal-card {
+  max-width: 100%;
+  width: 100%;
+  max-height: 86dvh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  padding: 14px 20px 24px;
+  border-bottom: none;
+  animation: nexusSheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-device="mobile"] .bottom-sheet-handle {
+  display: block;
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+  margin: 0 auto 14px;
+}
+
+body[data-device="mobile"] #modal-controls-list {
+  font-size: 0.94rem;
+  gap: 8px;
+}
+
+body[data-device="mobile"] #modal-play-btn {
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+@keyframes nexusSheetSlideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

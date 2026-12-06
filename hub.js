@@ -3,6 +3,90 @@ window.GAMES = window.ARCADE_GAMES;
 window.NEXUS_GAMES = window.ARCADE_GAMES;
 
 // =========================================
+// LIVE DEVICE, TOUCH & ORIENTATION DETECTOR
+// =========================================
+const DEVICE_PREVIEW_KEY = 'nexus_device_preview_v18';
+window.ARCADE_DEVICE = {
+  mode: 'desktop',
+  isMobile: false,
+  isTablet: false,
+  isTouch: false,
+  orientation: 'landscape',
+  override: 'auto'
+};
+
+function updateDeviceMode() {
+  const width = window.innerWidth || document.documentElement.clientWidth || 1280;
+  const height = window.innerHeight || document.documentElement.clientHeight || 800;
+  const isTouch = Boolean(
+    ('ontouchstart' in window) ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+  );
+  const orientation = width >= height ? 'landscape' : 'portrait';
+  const override = localStorage.getItem(DEVICE_PREVIEW_KEY) || 'auto';
+
+  let detectedMode = 'desktop';
+  if (override === 'mobile' || override === 'tablet' || override === 'desktop') {
+    detectedMode = override;
+  } else {
+    if (width < 640) {
+      detectedMode = 'mobile';
+    } else if (width <= 1024) {
+      detectedMode = 'tablet';
+    } else {
+      detectedMode = 'desktop';
+    }
+  }
+
+  const isMobile = detectedMode === 'mobile';
+  const isTablet = detectedMode === 'tablet';
+
+  window.ARCADE_DEVICE = {
+    mode: detectedMode,
+    isMobile,
+    isTablet,
+    isTouch: isTouch || isMobile || isTablet,
+    orientation,
+    override
+  };
+
+  if (document.body) {
+    document.body.setAttribute('data-device', detectedMode);
+    document.body.setAttribute('data-orientation', orientation);
+    document.body.classList.toggle('is-touch-device', window.ARCADE_DEVICE.isTouch);
+  }
+
+  document.querySelectorAll('.device-seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.setDevice === override);
+  });
+
+  // Keep active game stage viewport sized cleanly on orientation/resize changes
+  const container = document.getElementById('game-container');
+  const stage = document.getElementById('game-stage');
+  if (container && stage && stage.style.display === 'flex' && isMobile) {
+    container.style.width = '100vw';
+    container.style.height = '100dvh';
+  }
+
+  return window.ARCADE_DEVICE;
+}
+
+window.updateDeviceMode = updateDeviceMode;
+window.addEventListener('resize', updateDeviceMode);
+window.addEventListener('orientationchange', () => {
+  updateDeviceMode();
+  [0, 80, 220].forEach(delay => {
+    setTimeout(() => {
+      updateDeviceMode();
+      window.dispatchEvent(new Event('resize'));
+    }, delay);
+  });
+});
+document.addEventListener('DOMContentLoaded', updateDeviceMode);
+
+
+// =========================================
 // UNIVERSAL GAME & FULLSCREEN COMPATIBILITY LAYER
 // =========================================
 (function installUniversalCompatibility() {
@@ -2242,6 +2326,7 @@ function runCurrentCleanup() {
 function launchGame(game) {
   runCurrentCleanup();
   normalizeRegisteredGame(game);
+  const device = updateDeviceMode();
 
   SoundFX.launch();
   currentGame = game;
@@ -2252,11 +2337,24 @@ function launchGame(game) {
   hubView.style.display = 'none';
   gameStage.style.display = 'flex';
   activeGameTitle.textContent = eff.title;
+  const mobileTitleEl = document.getElementById('mobile-active-game-title');
+  if (mobileTitleEl) mobileTitleEl.textContent = eff.title;
   stageCategory.textContent = getGameCategory(game);
   updateStageFavButton();
   gameContainer.innerHTML = '';
-  gameContainer.style.width = '';
-  gameContainer.style.height = '';
+
+  if (device.isMobile) {
+    document.body.classList.add('game-overlay-active');
+    gameContainer.style.width = '100vw';
+    gameContainer.style.height = '100dvh';
+  } else {
+    document.body.classList.remove('game-overlay-active');
+    gameContainer.style.width = '';
+    gameContainer.style.height = '';
+  }
+
+  // Force layout reflow so container.clientWidth and container.clientHeight are accurate before game.start()
+  void gameContainer.offsetHeight;
 
   startSessionTimer();
   isTrackingGameResources = true;
@@ -2291,11 +2389,13 @@ function exitGame() {
   }
   runCurrentCleanup();
   currentGame = null;
+  document.body.classList.remove('game-overlay-active');
   gameContainer.innerHTML = '';
   gameContainer.style.width = '';
   gameContainer.style.height = '';
   gameStage.style.display = 'none';
   hubView.style.display = 'block';
+  updateDeviceMode();
 
   evaluateTrophies(true);
   renderAllViews();
@@ -2476,7 +2576,45 @@ document.addEventListener('visibilitychange', () => {
 (async function initHub() {
   try {
     updateBootLoader(15, 'Applying studio theme...');
+    updateDeviceMode();
     applyAppearanceSettings();
+
+    // Wire Mobile Collapsible Search Toggle
+    const mobileSearchToggleBtn = document.getElementById('mobile-search-toggle-btn');
+    if (mobileSearchToggleBtn) {
+      mobileSearchToggleBtn.addEventListener('click', () => {
+        SoundFX.click();
+        const isOpen = document.body.classList.toggle('mobile-search-open');
+        mobileSearchToggleBtn.classList.toggle('active', isOpen);
+        if (isOpen && searchInput) {
+          setTimeout(() => searchInput.focus(), 40);
+        }
+      });
+    }
+
+    // Wire Mobile Floating Overlay Pill Bar Controls
+    const mobileBackBtn = document.getElementById('mobile-back-btn');
+    const mobileControlsBtn = document.getElementById('mobile-controls-btn');
+    const mobileRestartBtn = document.getElementById('mobile-restart-btn');
+    const mobileFullscreenBtn = document.getElementById('mobile-fullscreen-btn');
+    if (mobileBackBtn) mobileBackBtn.addEventListener('click', exitGame);
+    if (mobileControlsBtn) mobileControlsBtn.addEventListener('click', (e) => {
+      if (currentGame) openInfoModal(currentGame, e);
+    });
+    if (mobileRestartBtn) mobileRestartBtn.addEventListener('click', restartGame);
+    if (mobileFullscreenBtn) mobileFullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    // Wire Device Layout Preview Toggle (Auto / Mobile / Desktop)
+    document.querySelectorAll('.device-seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        const modeChoice = btn.dataset.setDevice || 'auto';
+        localStorage.setItem(DEVICE_PREVIEW_KEY, modeChoice);
+        const info = updateDeviceMode();
+        window.dispatchEvent(new Event('resize'));
+        showToast(`📱 Layout mode: ${modeChoice.toUpperCase()} (${info.mode})`);
+      });
+    });
 
     loadSavedImportedGames();
     evaluateTrophies(false);
